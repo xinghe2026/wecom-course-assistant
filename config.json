@@ -1,0 +1,58 @@
+{
+  "startUrl": "https://work.weixin.qq.com/",
+  "courseUrl": "",
+  "browser": {
+    "channel": "msedge",
+    "headless": false,
+    "slowMoMs": 40
+  },
+  "navigation": {
+    "entryText": "在线教学平台",
+    "courseText": "心理课"
+  },
+  "course": {
+    "videoSelector": "video",
+    "chapterLabelSelector": "",
+    "nextSelectors": [
+      "button:has-text(\"下一节\")",
+      "a:has-text(\"下一节\")",
+      "button:has-text(\"下一章\")",
+      "a:has-text(\"下一章\")",
+      "button:has-text(\"下一课\")",
+      "a:has-text(\"下一课\")",
+      "button:has-text(\"下一个\")",
+      "a:has-text(\"下一个\")",
+      "[aria-label=\"下一节\"]",
+      "[title=\"下一节\"]"
+    ],
+    "playSelectors": [
+      "button:has-text(\"播放\")",
+      ".vjs-big-play-button",
+      ".xgplayer-start",
+      ".prism-big-play-btn",
+      "[aria-label=\"播放\"]"
+    ],
+    "quizPatterns": [
+      "开始答题",
+      "开始考试",
+      "提交答案",
+      "单选题",
+      "多选题",
+      "判断题",
+      "随堂测验"
+    ],
+    "skipCompleted": false
+  },
+  "timing": {
+    "pollMs": 5000,
+    "loadWaitMs": 4000,
+    "nextWaitMs": 8000,
+    "stallTimeoutSec": 240,
+    "maxMissingPolls": 6,
+    "maxRuntimeMin": 300
+  },
+  "safety": {
+    "maxPlaybackRate": 1,
+    "stopOnQuiz": true
+  }
+}
