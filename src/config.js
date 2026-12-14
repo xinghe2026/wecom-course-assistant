@@ -5,8 +5,10 @@ import { fileURLToPath } from "node:url";
 export const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 export const DEFAULT_CONFIG = {
-  startUrl: "https://work.weixin.qq.com/",
+  startUrl: "https://work.weixin.qq.com/login",
   courseUrl: "",
+  launchMode: "wxwork",
+  wxwork: { exePath: "" },
   browser: { channel: "msedge", headless: false, slowMoMs: 40 },
   navigation: { entryText: "在线教学平台", courseText: "心理课" },
   course: {
@@ -58,7 +60,8 @@ export function loadConfig(configPath = path.join(PROJECT_ROOT, "config.json")) 
 
 export function validateConfig(config) {
   const errors = [];
-  if (!config.startUrl && !config.courseUrl) errors.push("startUrl 与 courseUrl 至少填写一个");
+  if (config.launchMode !== "wxwork" && config.launchMode !== "browser") errors.push("launchMode 只能是 wxwork 或 browser");
+  if (config.launchMode === "browser" && !config.startUrl && !config.courseUrl) errors.push("startUrl 与 courseUrl 至少填写一个");
   if (!config.course.videoSelector) errors.push("course.videoSelector 不能为空");
   for (const key of ["pollMs", "loadWaitMs", "nextWaitMs", "stallTimeoutSec", "maxRuntimeMin"]) {
     const value = config.timing[key];

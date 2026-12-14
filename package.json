@@ -1,6 +1,6 @@
 {
   "name": "wecom-course-assistant",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "可配置的企业微信在线教学平台自动播放助手：正常倍速播放视频、记录进度、遇到测验自动停下。",
   "type": "module",
   "bin": {

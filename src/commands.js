@@ -7,6 +7,7 @@ import { ProgressStore } from "./state.js";
 import { BrowserDriver, launchPersistent } from "./browser-driver.js";
 import { runCourse } from "./runner.js";
 import { createLogger } from "./logger.js";
+import { openWeComDesktop, findWeComExe } from "./wecom-desktop.js";
 
 export const DATA_DIR = resolveFromRoot(".data");
 export const PROFILE_DIR = path.join(DATA_DIR, "profile");
@@ -24,6 +25,12 @@ export function makeContext(configPath) {
 
 export async function cmdLogin(configPath) {
   const { config, logger, store } = makeContext(configPath);
+  if (config.launchMode === "wxwork") {
+    await openWeComDesktop(config, logger);
+    logger.info("已打开企业微信桌面客户端。请用手机企业微信扫码登录，然后进入：工作台 > 在线教学平台 > 心理健康教育（上）。");
+    logger.info("该课程运行在企业微信小程序容器里（WeChatAppEx），不是网页；网页版自动播放引擎不适用于它。");
+    return;
+  }
   const context = await launchPersistent(config, PROFILE_DIR);
   const page = context.pages()[0] || await context.newPage();
   const drivers = new BrowserDriver(page, config, CAPTURE_DIR, logger);
@@ -69,6 +76,12 @@ export async function cmdDiscover(configPath) {
 
 export async function cmdRun(configPath) {
   const { config, logger, store } = makeContext(configPath);
+  if (config.launchMode === "wxwork") {
+    await openWeComDesktop(config, logger);
+    logger.warn("当前平台是企业微信桌面端里的小程序（WeChatAppEx），不是浏览器网页；网页版自动播放引擎不适用于该容器。");
+    logger.info("请进入：工作台 > 在线教学平台 > 心理健康教育（上）。桌面端自动播放需要独立的桌面控制层，配置 launchMode=browser 且填写普通网页课程地址时才启用网页版自动播放。");
+    return;
+  }
   const url = store.data.courseUrl || config.courseUrl;
   if (!url) {
     throw new Error("还没有课程地址。请双击“启动助手.bat”或“重新登录.bat”，在浏览器里进入心理课页面并按 Enter 保存。");
@@ -142,6 +155,10 @@ export async function cmdDoctor(configPath) {
     add("playwright 依赖", true, "已安装");
   } catch (error) {
     add("playwright 依赖", false, "运行 npm install");
+  }
+  if (config && config.launchMode === "wxwork") {
+    const exe = findWeComExe(config);
+    add("企业微信桌面端", Boolean(exe), exe || "未找到 WXWork.exe");
   }
   if (config) {
     try {

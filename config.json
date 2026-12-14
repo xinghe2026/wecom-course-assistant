@@ -1,5 +1,5 @@
 {
-  "startUrl": "https://work.weixin.qq.com/",
+  "startUrl": "https://work.weixin.qq.com/login",
   "courseUrl": "",
   "browser": {
     "channel": "msedge",
@@ -54,5 +54,9 @@
   "safety": {
     "maxPlaybackRate": 1,
     "stopOnQuiz": true
+  },
+  "launchMode": "wxwork",
+  "wxwork": {
+    "exePath": ""
   }
 }
