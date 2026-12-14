@@ -58,5 +58,26 @@
   "launchMode": "wxwork",
   "wxwork": {
     "exePath": ""
+  },
+  "desktop": {
+    "appTile": "在线教学平台",
+    "courseKeyword": "心理健康教育",
+    "pollMs": 10000,
+    "stallTimeoutSec": 180,
+    "maxItems": 200,
+    "entryActivityTexts": [
+      "课程公告",
+      "生命历程",
+      "人的发展",
+      "成人初显期",
+      "修读指引"
+    ],
+    "materialActivityTexts": [
+      "心理与行为",
+      "心理与大脑",
+      "生命历程",
+      "课程公告",
+      "引言"
+    ]
   }
 }

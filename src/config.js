@@ -9,6 +9,15 @@ export const DEFAULT_CONFIG = {
   courseUrl: "",
   launchMode: "wxwork",
   wxwork: { exePath: "" },
+  desktop: {
+    appTile: "在线教学平台",
+    courseKeyword: "心理健康教育",
+    pollMs: 10000,
+    stallTimeoutSec: 180,
+    maxItems: 200,
+    entryActivityTexts: ["课程公告", "生命历程", "人的发展", "成人初显期", "修读指引"],
+    materialActivityTexts: ["心理与行为", "心理与大脑", "生命历程", "课程公告", "引言"]
+  },
   browser: { channel: "msedge", headless: false, slowMoMs: 40 },
   navigation: { entryText: "在线教学平台", courseText: "心理课" },
   course: {
@@ -61,6 +70,8 @@ export function loadConfig(configPath = path.join(PROJECT_ROOT, "config.json")) 
 export function validateConfig(config) {
   const errors = [];
   if (config.launchMode !== "wxwork" && config.launchMode !== "browser") errors.push("launchMode 只能是 wxwork 或 browser");
+  if (!config.desktop || typeof config.desktop !== "object") errors.push("desktop 配置缺失");
+  if (config.desktop && (!Number.isFinite(config.desktop.pollMs) || config.desktop.pollMs < 1000)) errors.push("desktop.pollMs 必须是不小于 1000 的数字");
   if (config.launchMode === "browser" && !config.startUrl && !config.courseUrl) errors.push("startUrl 与 courseUrl 至少填写一个");
   if (!config.course.videoSelector) errors.push("course.videoSelector 不能为空");
   for (const key of ["pollMs", "loadWaitMs", "nextWaitMs", "stallTimeoutSec", "maxRuntimeMin"]) {

@@ -26,6 +26,9 @@ public static class WinUi {
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern bool BringWindowToTop(IntPtr hWnd);
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr insertAfter, int x, int y, int cx, int cy, uint flags);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int cmd);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
@@ -46,8 +49,16 @@ function Focus-Window([IntPtr]$Hwnd) {
   [void][WinUi]::ShowWindow($Hwnd, 9)
   [WinUi]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
   [WinUi]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+  $topmost = [IntPtr](-1)
+  $notTopmost = [IntPtr](-2)
+  $flags = [uint32](0x0001 -bor 0x0002 -bor 0x0004)
+  [void][WinUi]::SetWindowPos($Hwnd, $topmost, 0, 0, 0, 0, $flags)
+  [void][WinUi]::BringWindowToTop($Hwnd)
   [void][WinUi]::SetForegroundWindow($Hwnd)
-  Start-Sleep -Milliseconds 300
+  Start-Sleep -Milliseconds 80
+  [void][WinUi]::SetForegroundWindow($Hwnd)
+  [void][WinUi]::SetWindowPos($Hwnd, $notTopmost, 0, 0, 0, 0, $flags)
+  Start-Sleep -Milliseconds 220
 }
 function Get-WinInfo([IntPtr]$Hwnd) {
   $r = New-Object WinUi+RECT
@@ -95,6 +106,11 @@ switch ($Action) {
     Focus-Window $h
     Get-WinInfo $h | ConvertTo-Json -Compress
   }
+  'close' {
+    $h = [IntPtr][long]$p.hwnd
+    [void][WinUi]::PostMessage($h, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
+    '{"ok":true}'
+  }
   'click' {
     $h = [IntPtr][long]$p.hwnd
     Focus-Window $h
@@ -121,7 +137,8 @@ switch ($Action) {
     [void][WinUi]::SetCursorPos([int]$r.Left + [int]$p.x, [int]$r.Top + [int]$p.y)
     Start-Sleep -Milliseconds 100
     $times = if ($p.times) { [int]$p.times } else { 1 }
-    $delta = [uint32]([int]$p.delta -band 0xffffffff)
+    $signedDelta = [int]$p.delta
+    $delta = [BitConverter]::ToUInt32([BitConverter]::GetBytes($signedDelta), 0)
     for ($i = 0; $i -lt $times; $i++) {
       [WinUi]::mouse_event(0x0800, 0, 0, $delta, [UIntPtr]::Zero)
       Start-Sleep -Milliseconds 100
@@ -130,7 +147,12 @@ switch ($Action) {
   }
   'keys' {
     $h = [IntPtr][long]$p.hwnd
-    Focus-Window $h
+    $fg = [WinUi]::GetForegroundWindow()
+    $fgPid = [uint32]0
+    $hPid = [uint32]0
+    [void][WinUi]::GetWindowThreadProcessId($fg, [ref]$fgPid)
+    [void][WinUi]::GetWindowThreadProcessId($h, [ref]$hPid)
+    if ($fg -ne $h -and $fgPid -ne $hPid) { Focus-Window $h }
     foreach ($token in ([string]$p.keys).Split(',')) {
       $t = $token.Trim()
       if (-not $t) { continue }
@@ -184,13 +206,29 @@ switch ($Action) {
     }
     ConvertTo-Json -InputObject @($words) -Compress -Depth 4
   }
+  'clipboard' {
+    $text = Get-Clipboard -Raw -Format Text -ErrorAction SilentlyContinue
+    if ($null -eq $text) { $text = '' }
+    ConvertTo-Json -InputObject ([string]$text) -Compress
+  }
+  'clearclip' {
+    Set-Clipboard -Value ' '
+    '{"ok":true}'
+  }
   'copy' {
     $h = [IntPtr][long]$p.hwnd
     Focus-Window $h
     Send-KeyToken 'CTRL+A'
+    Start-Sleep -Milliseconds 150
     Send-KeyToken 'CTRL+C'
-    Start-Sleep -Milliseconds 250
+    Start-Sleep -Milliseconds 450
     $text = Get-Clipboard -Raw -Format Text -ErrorAction SilentlyContinue
+    if ([string]::IsNullOrWhiteSpace([string]$text)) {
+      Focus-Window $h
+      Send-KeyToken 'CTRL+C'
+      Start-Sleep -Milliseconds 450
+      $text = Get-Clipboard -Raw -Format Text -ErrorAction SilentlyContinue
+    }
     if ($null -eq $text) { $text = '' }
     ConvertTo-Json -InputObject ([string]$text) -Compress
   }
