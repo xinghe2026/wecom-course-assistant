@@ -5,17 +5,31 @@ import { chapterKey } from "./state.js";
 
 export async function launchPersistent(config, profileDir) {
   fs.mkdirSync(profileDir, { recursive: true });
+  const tmpDir = path.resolve(profileDir, "..", "tmp");
+  fs.mkdirSync(tmpDir, { recursive: true });
   const options = {
     headless: Boolean(config.browser.headless),
     slowMo: Number(config.browser.slowMoMs) || 0,
     acceptDownloads: false,
     viewport: null,
+    env: { ...process.env, TEMP: tmpDir, TMP: tmpDir },
     args: ["--start-maximized"]
   };
   if (config.browser.channel) {
     options.channel = config.browser.channel;
   }
-  return chromium.launchPersistentContext(profileDir, options);
+  // Playwright 用 os.tmpdir() 创建临时目录；某些受限环境继承到的 TEMP 不可写，
+  // 启动前临时把 Node 的 TEMP/TMP 指到项目 .data/tmp，启动后恢复原值。
+  const previousTemp = process.env.TEMP;
+  const previousTmp = process.env.TMP;
+  process.env.TEMP = tmpDir;
+  process.env.TMP = tmpDir;
+  try {
+    return await chromium.launchPersistentContext(profileDir, options);
+  } finally {
+    if (previousTemp === undefined) delete process.env.TEMP; else process.env.TEMP = previousTemp;
+    if (previousTmp === undefined) delete process.env.TMP; else process.env.TMP = previousTmp;
+  }
 }
 
 async function pickVideo(page, selector, chapterLabelSelector) {

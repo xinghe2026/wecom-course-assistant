@@ -71,7 +71,7 @@ export async function cmdRun(configPath) {
   const { config, logger, store } = makeContext(configPath);
   const url = store.data.courseUrl || config.courseUrl;
   if (!url) {
-    throw new Error("还没有课程地址。请先运行 npm run login，在浏览器里进入心理课页面并按 Enter 保存。");
+    throw new Error("还没有课程地址。请双击“启动助手.bat”或“重新登录.bat”，在浏览器里进入心理课页面并按 Enter 保存。");
   }
 
   const context = await launchPersistent(config, PROFILE_DIR);

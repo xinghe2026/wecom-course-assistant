@@ -1,6 +1,6 @@
 {
   "name": "wecom-course-assistant",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "可配置的企业微信在线教学平台自动播放助手：正常倍速播放视频、记录进度、遇到测验自动停下。",
   "type": "module",
   "bin": {
@@ -13,7 +13,9 @@
     "discover": "node bin/wecom-course.js discover",
     "doctor": "node bin/wecom-course.js doctor",
     "test": "node --test",
-    "test:e2e": "node scripts/e2e.mjs"
+    "test:e2e": "node scripts/e2e.mjs",
+    "launch": "node scripts/launch.mjs",
+    "package": "node scripts/package-win.mjs"
   },
   "engines": {
     "node": ">=20"

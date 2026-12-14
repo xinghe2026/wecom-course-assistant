@@ -17,36 +17,46 @@
 ## 环境要求
 
 - Windows 10/11
-- Node.js 20 及以上
-- 已安装 Microsoft Edge（配置 `browser.channel = "msedge"`；也可改为 `"chrome"` 或留空使用 Playwright Chromium）
+- Microsoft Edge（配置 `browser.channel = "msedge"`；也可改为 `"chrome"`）
+- Node.js 20 及以上；便携包已自带 Node 运行时，源码目录首次启动时也会自动补齐
 
-## 快速开始
+## 点击即用（推荐）
+
+直接双击项目根目录的 **[启动助手.bat](<启动助手.bat>)**。
+
+首次双击会依次完成：
+
+1. 自动寻找便携 Node 或本机 Node；找不到时从 nodejs.org 下载官方 LTS 便携版到 `runtime/`。
+2. 如果缺少 `node_modules`，自动执行一次依赖安装，不需要手动输入 npm 命令。
+3. 打开浏览器：扫码登录企业微信，进入 **工作台 > 在线教学平台 > 心理课**，点开任意一节让视频播放器出现。
+4. 回到命令行窗口按 Enter，自动保存课程地址并开始播放。
+
+之后再双击 **启动助手.bat** 就会直接打开课程页并继续自动播放。窗口运行期间不要关闭；结束时会提示按任意键关闭窗口。
+
+附带两个入口：
+
+- **[重新登录.bat](<重新登录.bat>)**：登录过期或需要更换课程页面时使用。
+- **[查看进度.bat](<查看进度.bat>)**：查看本地已完成的章节。
+
+停止：在窗口里按一次 `Ctrl+C`，当前视频播完后退出；再按一次立即退出。
+
+## 便携压缩包
+
+仓库的 Release 提供 `wecom-course-assistant-win-x64.zip`。下载解压后双击里面的 `启动助手.bat` 即可，压缩包内已经带有 Node 运行时和依赖，首次使用只需要扫码登录。
+
+本地重新打包：
 
 ```bash
-npm install
-npm run login
+npm run package
 ```
 
-`login` 会打开浏览器：
+产物在 `dist/wecom-course-assistant-win-x64.zip`。
 
-1. 用企业微信扫码登录。
-2. 进入 **工作台 > 在线教学平台 > 心理课**。
-3. 点开任意一节，确认能看到视频播放器或章节列表。
-4. 回到终端按 Enter，程序会保存当前页面地址到 `.data/state.json`，并把页面结构写入 `.cache/last-login.json`。
-
-然后运行：
-
-```bash
-npm run doctor   # 可选：检查依赖、配置和浏览器
-npm run run      # 开始自动播放
-```
-
-停止：在终端按一次 `Ctrl+C`，当前视频播完后退出；再按一次立即退出。
-
-## 常用命令
+## 命令行（可选）
 
 | 命令 | 作用 |
 | --- | --- |
+| `node scripts/launch.mjs` | 自动登录（如需）并开始播放 |
 | `node bin/wecom-course.js login` | 打开浏览器手动登录并保存课程页面地址 |
 | `node bin/wecom-course.js run` | 开始自动播放 |
 | `node bin/wecom-course.js discover` | 导出当前页面结构到 `.cache/discover.json` |
